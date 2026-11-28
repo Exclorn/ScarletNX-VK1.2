@@ -765,6 +765,27 @@ int gl_draw(u32 ctx, const DrawCall* call, u32 elements_type, u64 indices) {
         u32 fb = snx_gl_framebuffers(ctx)->draw;
         g_gl_draw.draws[fb != 0]++;
         if (fb) {
+            {   /* a diagnostic: the first draws into each framebuffer, with the program's own fragment and vertex uniforms */
+                static struct {
+                    u32 fb, n;
+                } into[256];
+                static u32 ninto;
+                u32 k = 0;
+                float fsv[4] = {0}, vsv[4] = {0};
+                while (k < ninto && into[k].fb != fb) k++;
+                if (k == ninto && ninto < sizeof into / sizeof *into) into[ninto++].fb = fb;
+                if (k < ninto && into[k].n++ < 3) {
+                    if (p->default_size[1] >= sizeof fsv) memcpy(fsv, snx_gl_program_default(p, 1), sizeof fsv);
+                    if (p->default_size[0] >= sizeof vsv) memcpy(vsv, snx_gl_program_default(p, 0), sizeof vsv);
+                    LOG_LIMIT(500, "gl draw into framebuffer %u (draw %u): program %u count %u target %ux%u, fragment uniforms"
+                                   " [%g %g %g %g], vertex uniforms [%g %g %g %g], blend %u %u/%u\n",
+                              (unsigned)fb, (unsigned)into[k].n, (unsigned)program, (unsigned)call->count,
+                              r->tgt.count ? (unsigned)r->tgt.color[0].width : 0u, (unsigned)surface_height(&r->tgt),
+                              (double)fsv[0], (double)fsv[1], (double)fsv[2], (double)fsv[3], (double)vsv[0], (double)vsv[1],
+                              (double)vsv[2], (double)vsv[3], (unsigned)r->blend.en[0], (unsigned)r->blend.sc[0],
+                              (unsigned)r->blend.dc[0]);
+                }
+            }
             LOG_LIMIT(20, "gl draw: ctx %u program %u framebuffer %u target %ux%u viewport %d,%d %dx%d\n",
                       (unsigned)ctx, (unsigned)program, (unsigned)fb,
                       r->tgt.count ? (unsigned)r->tgt.color[0].width : 0u, (unsigned)surface_height(&r->tgt),
