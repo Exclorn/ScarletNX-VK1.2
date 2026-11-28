@@ -96,6 +96,7 @@ typedef struct {
     DrawClear clear_args;
     u64 ring_end; /* the ring's bytes this record's constants end at */
     u64 serial;   /* the draws and clears handed to the GPU thread, this one included */
+    u32 dump_fb, dump_draw; /* gl_debug_dump_targets: the framebuffer and draw number to name the file, 0 none */
 } DrawRecord;
 
 /* a program's link for the GPU thread: each stage's SPIR-V and description */
@@ -657,6 +658,11 @@ static void draw_on_gpu(void* arg) {
         }
     } else if (g_renderer_up && !r->clear && g_renderer->draw) {
         g_renderer->draw(s, &r->call, &g_gl_draw.owners[r->ctx - 1]);
+        if (r->dump_fb && g_renderer->dump_target && r->tgt.count && r->tgt.color[0].gva) {
+            char name[64];
+            snprintf(name, sizeof name, "gl_dump_fb%u_draw%u", (unsigned)r->dump_fb, (unsigned)r->dump_draw);
+            g_renderer->dump_target(r->tgt.color[0].gva, name);
+        }
     }
 done:
     atomic_store_explicit(&g_gl_draw.done, r->ring_end, memory_order_release);
@@ -774,6 +780,10 @@ int gl_draw(u32 ctx, const DrawCall* call, u32 elements_type, u64 indices) {
                 float fsv[4] = {0}, vsv[4] = {0};
                 while (k < ninto && into[k].fb != fb) k++;
                 if (k == ninto && ninto < sizeof into / sizeof *into) into[ninto++].fb = fb;
+                if (k < ninto && g_settings.gl_debug_dump_targets && into[k].n < 3) {
+                    static u32 dumped;
+                    if (dumped++ < 150) r->dump_fb = fb, r->dump_draw = into[k].n + 1;
+                }
                 if (k < ninto && into[k].n++ < 3) {
                     if (p->default_size[1] >= sizeof fsv) memcpy(fsv, snx_gl_program_default(p, 1), sizeof fsv);
                     if (p->default_size[0] >= sizeof vsv) memcpy(vsv, snx_gl_program_default(p, 0), sizeof vsv);

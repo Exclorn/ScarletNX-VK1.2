@@ -1582,6 +1582,15 @@ static u64 vkr_screenshot(const char* path) {
     return hash;
 }
 
+/* a debug dump of the render target at gva, as path.ppm (gl_debug_dump_targets) */
+static u64 vkr_dump_target(u64 gva, const char* path) {
+    vk_lock();
+    Surf* s = vk_rt_find(gva);
+    u64 hash = s ? surf_save(s, 0, 0, s->sw, s->sh, 0, path) : 0;
+    vk_unlock();
+    return hash;
+}
+
 /* the last presented frame scaled to w x h, RGBA8 as the display shows it, into rgba: 0, or -1 with none shown */
 static int vkr_thumbnail(u8* rgba, u32 w, u32 h) {
     const u8* px = NULL;
@@ -1737,6 +1746,7 @@ const Renderer vk_renderer = {
     .hdr_display = vkr_hdr_display,
     .display_wait = vk_display_wait,
     .screenshot = vkr_screenshot,
+    .dump_target = vkr_dump_target,
     .capture = vk_renderdoc_capture,
     .thumbnail = vkr_thumbnail,
     .refresh = vkr_refresh,

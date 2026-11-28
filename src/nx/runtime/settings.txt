@@ -1288,6 +1288,13 @@ setting GL debug no blend
     int 0 1
     default 0
     help A debug switch for a game that draws through its own OpenGL driver: 1 = blending is off in each draw
+setting GL debug dump targets
+    key gl_debug_dump_targets
+    int 0 1
+    default 0
+    help A debug switch for a game that draws through its own OpenGL driver: 1 = after each of the first 3 draws into
+    help each framebuffer, the framebuffer's color target is read back and saved as gl_dump_fbN_drawM.ppm in the
+    help current folder, at most 150 files. It stops the GPU for each file
 setting Vulkan pipeline cache
     key vk_pipeline_cache
     int 0 1

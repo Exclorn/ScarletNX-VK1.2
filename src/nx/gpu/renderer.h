@@ -240,6 +240,9 @@ typedef struct Renderer {
        frame, nothing presented yet). Any thread; NULL for none */
     int (*display_wait)(u64 deadline_ns, u64* refresh_ns);
     u64 (*screenshot)(const char* path); /* the hash of the frame it saved */
+    /* a debug dump: the render target at gva as path.ppm, waiting for the GPU. Its hash, or 0 with no such target.
+       NULL when the renderer can't */
+    u64 (*dump_target)(u64 gva, const char* path);
     /* RenderDoc's capture of a frame: whether one can be taken (RenderDoc is in the process), and with ask a frame
        captured, the capture key's or the menu's: the one after the next present, so the notice that the game stops
        while it is written shows meanwhile. What it does, or that it can't, said in the log. Any thread */
