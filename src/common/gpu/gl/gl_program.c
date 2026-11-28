@@ -1341,20 +1341,26 @@ static void uniform_write(uint32_t ctx, uint32_t name, int32_t location, int32_t
         return;
     }
     rows = n / columns;
-    {   /* a diagnostic: each write to a fragment stage's uniform, to see which program it reaches and with what */
-        static unsigned said_zero, said_value, total;
+    {   /* a diagnostic: the first writes to each fragment stage uniform, apart for zero values and others */
+        static struct {
+            uint32_t program;
+            int location;
+            unsigned zero, other;
+        } seen[96];
+        static unsigned nseen, total;
         float v[4] = {0};
         if (u->offset[1] >= 0 && u->sampler < 0) {
+            unsigned k = 0;
+            int nonzero;
             memcpy(v, bytes, (size_t)n * 4 < sizeof v ? (size_t)n * 4 : sizeof v);
+            nonzero = v[0] != 0 || v[1] != 0 || v[2] != 0 || v[3] != 0;
             total++;
-        }
-        if (u->offset[1] >= 0 && ((v[0] != 0 || v[1] != 0 || v[2] != 0 || v[3] != 0) ? said_value++ < 150 : said_zero++ < 12)) {
-            say("uniform write (%u so far): program %u%s location %d count %d type 0x%x offsets %d/%d/%d default sizes %u/%u/%u,"
-                " first values %g %g %g %g",
-                total, (unsigned)name, p->hidden ? " (hidden)" : "", (int)location, (int)count, (unsigned)u->type,
-                (int)u->offset[0], (int)u->offset[1], (int)u->offset[2], (unsigned)p->default_size[0],
-                (unsigned)p->default_size[1], (unsigned)p->default_size[2], (double)v[0], (double)v[1], (double)v[2],
-                (double)v[3]);
+            while (k < nseen && (seen[k].program != name || seen[k].location != (int)location)) k++;
+            if (k == nseen && nseen < sizeof seen / sizeof *seen) seen[nseen++] = (typeof(seen[0])){name, (int)location, 0, 0};
+            if (k < nseen && (nonzero ? seen[k].other++ < 6 : seen[k].zero++ < 3))
+                say("uniform write (%u so far): program %u%s location %d count %d offset %d, first values %g %g %g %g", total,
+                    (unsigned)name, p->hidden ? " (hidden)" : "", (int)location, (int)count, (int)u->offset[1],
+                    (double)v[0], (double)v[1], (double)v[2], (double)v[3]);
         }
     }
     for (int s = 0; s < 3; ++s) {
