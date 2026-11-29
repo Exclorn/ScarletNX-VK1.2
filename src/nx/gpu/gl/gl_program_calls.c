@@ -10,6 +10,7 @@
 #include "gpu/gl/gl.hook.h"
 #include "nx/gpu/gl/gl_host_program.h"
 #include "nx/gpu/gl/gl_layer.h"
+#include "nx/hle/kernel/kernel.h"
 #include "nx/memory/mem.h"
 #include "nx/runtime/platform/log.h"
 #include <stdint.h>
@@ -327,6 +328,15 @@ static void trace_uniform(CPU* c, const char* name, i32 location, i32 count, con
         static unsigned shown;
         unsigned k = 0;
         while (k < shown && callers[k] != c->x[30]) k++;
+        static i32 located[8];
+        static unsigned nlocated;
+        unsigned j = 0;
+        while (j < nlocated && located[j] != location) j++;
+        if (j == nlocated && nlocated < sizeof located / sizeof *located) { /* each location once: the call chain */
+            located[nlocated++] = location;
+            LOG("gl call: %s location %d writes zeros, the registers and call chain of the game:\n", name, (int)location);
+            kernel_dump_regs(c);
+        }
         if (k == shown && shown < sizeof callers / sizeof *callers) { /* each call site once */
             u32 w[48];
             char words[48 * 9 + 1];
