@@ -261,6 +261,17 @@ static void dump_callee_loads(u64 fn) {
         }
     }
 }
+/* the code around the first levels return addresses of c's call chain (a diagnostic): bytes before each, 0x40 after */
+void kernel_dump_caller_code(CPU* c, int levels, u64 bytes) {
+    u64 f[8];
+    int n = c ? frames(c->x[29], 1, f, levels < 8 ? levels : 8) : 0;
+    if (c) dump_code(0, "caller 0", c->x[30] - bytes, c->x[30] + 0x40, c->x[30]);
+    for (int i = 0; i < n; i++) {
+        char what[24];
+        snprintf(what, sizeof what, "caller %d", i + 1);
+        dump_code(0, what, f[i] - bytes, f[i] + 0x40, f[i]);
+    }
+}
 void kernel_dump_regs(CPU* c) {
     KThread* t = c ? (KThread*)c->thread : NULL;
     char ps[200], ls[200];

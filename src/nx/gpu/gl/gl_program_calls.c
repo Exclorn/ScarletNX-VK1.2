@@ -336,6 +336,7 @@ static void trace_uniform(CPU* c, const char* name, i32 location, i32 count, con
             located[nlocated++] = location;
             LOG("gl call: %s location %d writes zeros, the registers and call chain of the game:\n", name, (int)location);
             kernel_dump_regs(c);
+            if (nlocated == 1) kernel_dump_caller_code(c, 5, 0x400); /* the code that fills the color */
         }
         if (k == shown && shown < sizeof callers / sizeof *callers) { /* each call site once */
             u32 w[48];

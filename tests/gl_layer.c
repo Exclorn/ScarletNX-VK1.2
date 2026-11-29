@@ -155,6 +155,7 @@ int kernel_symbol(u32 i, u64* addr, const char** name) {
 }
 static int no_driver; /* the game's modules export no GL driver */
 void kernel_dump_regs(CPU* c) { (void)c; }
+void kernel_dump_caller_code(CPU* c, int levels, u64 bytes) { (void)c, (void)levels, (void)bytes; }
 u64 kernel_find_symbol_exact(const char* name) {
     if (no_driver) return 0;
     for (size_t i = 0; i < EXPORTS; i++)

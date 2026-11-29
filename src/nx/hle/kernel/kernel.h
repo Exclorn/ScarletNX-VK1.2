@@ -243,6 +243,7 @@ u64 kernel_find_symbol_exact(const char* name); /* 0 when no loaded module expor
 int kernel_symbol(u32 i, u64* addr, const char** name);
 u64 kernel_symbol_size(u32 i); /* its size in bytes as its symbol gives it, 0 when unknown or past the last */
 void kernel_dump_regs(CPU* c);
+void kernel_dump_caller_code(CPU* c, int levels, u64 bytes); /* a diagnostic: the code before each return address */
 /* For the crash report of a fault at guest address fault: the thread's last call, when it went to the game's memcpy,
    memmove or memset (the runtime's libc hooks run them) and the fault lies in the range it copies or fills, with that
    range and where in it the fault is. The call is the one before c's lr, and its arguments x0 to x2, which the hook
