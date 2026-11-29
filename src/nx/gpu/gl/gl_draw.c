@@ -781,9 +781,9 @@ int gl_draw(u32 ctx, const DrawCall* call, u32 elements_type, u64 indices) {
                 while (k < ninto && into[k].fb != fb) k++;
                 if (k == ninto && ninto < sizeof into / sizeof *into) into[ninto++].fb = fb;
                 if (g_settings.gl_debug_dump_targets == 2 && r->tgt.count && r->tgt.color[0].width == 1120 &&
-                    surface_height(&r->tgt) == 630) { /* the big composite: every 150th draw into it, 24 files */
-                    static u32 big, bigfiles;
-                    if (++big % 150 == 0 && bigfiles++ < 24) r->dump_fb = 1000 + fb, r->dump_draw = big;
+                    surface_height(&r->tgt) == 630) { /* the big composite: every 150th draw into it, in 24 files that the newest overwrite */
+                    static u32 big;
+                    if (++big % 150 == 0) r->dump_fb = 1000 + fb, r->dump_draw = big / 150 % 24; /* the last 24 stay */
                 }
                 if (k < ninto && g_settings.gl_debug_dump_targets == 1 && into[k].n < 3) {
                     static u32 dumped;

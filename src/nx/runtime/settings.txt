@@ -1294,7 +1294,7 @@ setting GL debug dump targets
     default 0
     help A debug switch for a game that draws through its own OpenGL driver: 1 = after each of the first 3 draws into
     help each framebuffer, the framebuffer's color target is read back and saved as gl_dump_fbN_drawM.ppm in the
-    help current folder, at most 150 files. 2 = every 150th draw into a 1120x630 target, 24 files at most. It stops the
+    help current folder, at most 150 files. 2 = every 150th draw into a 1120x630 target, in 24 files that the newest overwrite. It stops the
     help GPU for each file
 setting Vulkan pipeline cache
     key vk_pipeline_cache
